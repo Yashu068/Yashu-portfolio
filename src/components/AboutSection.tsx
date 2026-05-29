@@ -3,7 +3,7 @@ import ContactButton from './ContactButton';
 import AnimatedText from './AnimatedText';
 
 const ABOUT_TEXT =
-  "I'm a Computer Science graduate from NSUT, currently a Content R&D Trainee at PhysicsWallah, where I help ship live, customer-facing learning products. I focus on UI/UX, front-end development, and GenAI integration — turning rough ideas into clean, engaging digital experiences. Let's build something incredible together!";
+  "I'm a Software Developer working at a product-based company, specializing in Generative AI, RAG pipelines, Agentic AI, and scalable software Backend. I focus on building production-grade applications with LangChain, Node.js, and Kubernetes — transforming complex intelligence into robust, highly-available systems. Let's build something incredible together!";
 
 const AboutSection = () => {
   return (
@@ -25,6 +25,7 @@ const AboutSection = () => {
           className="w-full h-auto"
           loading="lazy"
           draggable={false}
+          style={{ animation: 'float 6s ease-in-out infinite' }}
         />
       </FadeIn>
 
@@ -41,6 +42,7 @@ const AboutSection = () => {
           className="w-full h-auto"
           loading="lazy"
           draggable={false}
+          style={{ animation: 'float 7s ease-in-out 0.5s infinite' }}
         />
       </FadeIn>
 
@@ -57,6 +59,7 @@ const AboutSection = () => {
           className="w-full h-auto"
           loading="lazy"
           draggable={false}
+          style={{ animation: 'float 5.5s ease-in-out 1s infinite' }}
         />
       </FadeIn>
 
@@ -73,6 +76,7 @@ const AboutSection = () => {
           className="w-full h-auto"
           loading="lazy"
           draggable={false}
+          style={{ animation: 'float 8s ease-in-out 0.3s infinite' }}
         />
       </FadeIn>
 
@@ -100,19 +104,57 @@ const AboutSection = () => {
                         {[
                           {
                             label: 'Languages',
-                            items: ['Python', 'JavaScript', 'HTML', 'CSS', 'SQL'],
+                            items: ['Python', 'SQL', 'JavaScript', 'HTML', 'CSS'],
                           },
                           {
-                            label: 'Frameworks & Libraries',
-                            items: ['React', 'Tailwind', 'Pandas', 'NumPy', 'Scikit-learn', 'NLTK'],
+                            label: 'AI/ML & GenAI',
+                            items: [
+                              'LangChain',
+                              'LangGraph',
+                              'RAG',
+                              'LLMs',
+                              'Multi-Agent Systems',
+                              'Vector Databases',
+                              'OpenAI',
+                              'Hugging Face',
+                              'TensorFlow',
+                              'PyTorch',
+                            ],
                           },
                           {
-                            label: 'Tools & Platforms',
-                            items: ['Figma', 'Vercel', 'Git', 'GitHub', 'Power BI', 'Canva', 'Excel'],
+                            label: 'Backend & Frameworks',
+                            items: [
+                              'Node.js',
+                              'Express.js',
+                              'FastAPI',
+                              'Flask',
+                              'React.js',
+                              'REST APIs',
+                              'Microservices',
+                              'WebSocket',
+                              'Streamlit',
+                            ],
                           },
                           {
-                            label: 'AI & GenAI',
-                            items: ['Gemini', 'Claude', 'OpenAI', 'Prompt engineering'],
+                            label: 'Databases & Tools',
+                            items: [
+                              'MySQL',
+                              'MongoDB',
+                              'PostgreSQL',
+                              'Elasticsearch',
+                              'Docker',
+                              'Kubernetes',
+                              'Redis',
+                              'ChromaDB',
+                              'Git/GitHub',
+                              'RabbitMQ',
+                            ],
+                          },
+                          {
+                            label: 'Education',
+                            items: [
+                              'B.Tech in Computer Science and Engineering (NIMS University, 2021 - 2025) · 8.08 CGPA',
+                            ],
                           },
                         ].map((group) => (
                           <div
@@ -141,6 +183,15 @@ const AboutSection = () => {
                       <ContactButton />
                     </FadeIn>
                   </div>      </div>
+
+      <style>{`
+        @keyframes float {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          25% { transform: translateY(-12px) rotate(2deg); }
+          50% { transform: translateY(-6px) rotate(-1deg); }
+          75% { transform: translateY(-16px) rotate(1.5deg); }
+        }
+      `}</style>
     </section>
   );
 };

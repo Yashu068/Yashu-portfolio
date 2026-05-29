@@ -11,12 +11,35 @@ const HeroSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
-  const [showSoundHint, setShowSoundHint] = useState(true);
+  const hasPlayedOnce = useRef(false);
+  const [showOverlay, setShowOverlay] = useState(true);
 
-  // Auto-hide "Tap for sound" hint after 5 seconds
+  // When video ends the first time → mute and loop silently
   useEffect(() => {
-    const t = setTimeout(() => setShowSoundHint(false), 5000);
-    return () => clearTimeout(t);
+    const v = videoRef.current;
+    if (!v) return;
+
+    const onEnded = () => {
+      if (!hasPlayedOnce.current) {
+        hasPlayedOnce.current = true;
+        v.muted = true;
+        setMuted(true);
+        // Gently scroll down a little bit after first play if still at the top using Lenis for smooth transition
+        if (window.scrollY < 50) {
+          const globalLenis = (window as any).lenis;
+          if (globalLenis) {
+            globalLenis.scrollTo(220, { duration: 2.0 });
+          } else {
+            window.scrollBy({ top: 220, behavior: 'smooth' });
+          }
+        }
+      }
+      v.currentTime = 0;
+      v.play();
+    };
+
+    v.addEventListener('ended', onEnded);
+    return () => v.removeEventListener('ended', onEnded);
   }, []);
 
   // Auto-mute video when scrolling past hero
@@ -40,58 +63,52 @@ const HeroSection = () => {
     return () => observer.disconnect();
   }, []);
 
-  // Snap-scroll: one wheel tick / keypress while at top → jump to About
-  useEffect(() => {
-    let fired = false;
-
-      const goToAbout = () => {
-        if (fired) return;
-        fired = true;
-        const about = document.getElementById('about');
-        if (about) about.scrollIntoView({ behavior: 'auto', block: 'start' });
-      };
-
-    const onWheel = (e: WheelEvent) => {
-      if (fired) return;
-      if (e.deltaY <= 0) return;
-      if (window.scrollY > 50) return;
-      e.preventDefault();
-      goToAbout();
-    };
-
-    const onKey = (e: KeyboardEvent) => {
-      if (fired) return;
-      if (window.scrollY > 50) return;
-      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
-        e.preventDefault();
-        goToAbout();
-      }
-    };
-
-    window.addEventListener('wheel', onWheel, { passive: false });
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, []);
+  // First tap on hero → unmute video and hide overlay
+  const handleHeroTap = () => {
+    if (!showOverlay) return;
+    const v = videoRef.current;
+    if (v && !hasPlayedOnce.current) {
+      v.muted = false;
+      setMuted(false);
+    }
+    setShowOverlay(false);
+  };
 
   const toggleMute = () => {
     const v = videoRef.current;
     if (!v) return;
     v.muted = !v.muted;
     setMuted(v.muted);
-    setShowSoundHint(false);
   };
 
   return (
-    <section ref={sectionRef} className="relative h-screen w-full overflow-hidden bg-black">
+    <section ref={sectionRef} onClick={handleHeroTap} className="relative h-screen w-full overflow-hidden bg-black cursor-pointer">
+      {/* Tap-to-play-sound overlay */}
+      {showOverlay && (
+        <div
+          className="absolute inset-0 z-[60] flex items-center justify-center"
+          style={{ animation: 'fadeIn 0.5s ease-out' }}
+        >
+          <div
+            className="flex items-center gap-3 rounded-full border border-white/20 bg-black/50 px-5 py-3 backdrop-blur-md"
+            style={{ animation: 'pulseFade 2s ease-in-out infinite' }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+            </svg>
+            <span className="text-xs sm:text-sm font-medium uppercase tracking-[0.2em] text-white">
+              Tap for sound
+            </span>
+          </div>
+        </div>
+      )}
+
       {/* Video background */}
       <video
         ref={videoRef}
         autoPlay
         muted
-        loop
         playsInline
         preload="auto"
         className="absolute inset-0 h-full w-full object-cover"
@@ -142,15 +159,15 @@ const HeroSection = () => {
             <FadeIn delay={0.5} y={40}>
               <h1
                 className="font-black uppercase leading-[0.88] tracking-tight text-white"
-                style={{ fontSize: 'clamp(3rem, 12vw, 10.5rem)' }}
+                style={{ fontSize: 'clamp(2.5rem, 10vw, 8rem)' }}
               >
-                Harsh<br />Goyal
+                Yashu<br />Kumar
               </h1>
             </FadeIn>
 
             <FadeIn delay={0.85} y={20}>
               <p className="mt-5 md:mt-7 text-[10px] sm:text-xs md:text-sm font-medium uppercase tracking-[0.3em] text-white/75">
-                Developer · Designer · GenAI Integration
+                Software Developer · AI/ML Engineer · GenAI Specialist
               </p>
             </FadeIn>
           </div>
@@ -173,36 +190,26 @@ const HeroSection = () => {
             </a>
           </FadeIn>
 
-          {/* Mute toggle + Sound hint */}
+          {/* Mute toggle */}
           <FadeIn delay={1.1} y={20}>
-            <div className="flex items-center gap-3">
-              {showSoundHint && (
-                <span
-                  className="hidden sm:inline text-[10px] font-medium uppercase tracking-[0.25em] text-white/80"
-                  style={{ animation: 'pulseFade 2s ease-in-out infinite' }}
-                >
-                  Tap for sound
-                </span>
+            <button
+              onClick={(e) => { e.stopPropagation(); toggleMute(); }}
+              aria-label={muted ? 'Unmute video' : 'Mute video'}
+              className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20 hover:scale-110"
+            >
+              {muted ? (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <line x1="23" y1="9" x2="17" y2="15" />
+                  <line x1="17" y1="9" x2="23" y2="15" />
+                </svg>
+              ) : (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+                </svg>
               )}
-              <button
-                onClick={toggleMute}
-                aria-label={muted ? 'Unmute video' : 'Mute video'}
-                className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20 hover:scale-110"
-              >
-                {muted ? (
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                    <line x1="23" y1="9" x2="17" y2="15" />
-                    <line x1="17" y1="9" x2="23" y2="15" />
-                  </svg>
-                ) : (
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
-                  </svg>
-                )}
-              </button>
-            </div>
+            </button>
           </FadeIn>
         </div>
       </div>
@@ -215,6 +222,10 @@ const HeroSection = () => {
         @keyframes pulseFade {
           0%, 100% { opacity: 0.5; }
           50% { opacity: 1; }
+        }
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
         }
       `}</style>
     </section>

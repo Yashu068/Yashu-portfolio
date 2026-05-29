@@ -4,33 +4,33 @@ import FadeIn from './FadeIn';
 const SERVICES = [
   {
     number: '01',
-    title: 'UI/UX Design',
+    title: 'Generative AI & Agentic Systems',
     description:
-      'Designing clean, intuitive interfaces that prioritise user flow, hierarchy, and visual clarity — turning ideas into experiences people actually enjoy using.',
+      'Designing and building advanced AI-powered systems using LangGraph, LangChain, and Multi-Agent Orchestration — like autonomous developer agents and self-debugging pipelines.',
   },
   {
     number: '02',
-    title: 'Front-end Development',
+    title: 'Retrieval-Augmented Generation (RAG)',
     description:
-      'Building responsive, performant web apps with React, TypeScript, and Tailwind — pixel-perfect on every screen, deployed seamlessly on Vercel.',
+      'Architecting intelligent, high-precision document chat and retrieval systems with semantic search, vector databases (ChromaDB, PGVector), MMR re-ranking, and minimized hallucinations.',
   },
   {
     number: '03',
-    title: 'GenAI Integration',
+    title: 'Scalable Backend Microservices',
     description:
-      'Wiring large language models into real products via Gemini, Claude, and OpenAI APIs — from resume reviewers to AI tutors and beyond.',
+      'Developing production-grade REST and WebSocket APIs using Node.js, Express, FastAPI, and Flask — optimized for high throughput, caching, and background job queues.',
   },
   {
     number: '04',
-    title: 'Prompt Engineering & LLM Automation',
+    title: 'Cloud, Containers & Orchestration',
     description:
-      'Crafting reliable prompts and automation flows that turn LLMs into production-grade tools for content, analysis, and decision support.',
+      'Packing applications securely into Docker containers and orchestrating them on Kubernetes clusters with robust CI/CD, Elasticsearch logging, and Prometheus monitoring.',
   },
   {
     number: '05',
-    title: 'Data Analysis & Visualization',
+    title: 'Full-Stack AI Integration',
     description:
-      'Exploring datasets with Python (Pandas, NumPy, Seaborn) and Power BI — turning raw numbers into clear insights and dashboards stakeholders can act on.',
+      'Seamlessly connecting complex machine learning backends with beautiful, modern frontend interfaces in React.js and highly responsive interactive dashboards.',
   },
 ];
 
